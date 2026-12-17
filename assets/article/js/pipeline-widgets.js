@@ -194,37 +194,66 @@
     render(chosenModel, chosenTarget);
   }
 
-  /* =========================================================================
-     FIGURE 2: High-Density 1-Line Proportional Bar (Pastel Fills + Dark Ink)
-     ========================================================================= */
+  // Figure 1. On narrow screens, tap a stage to read it at full size.
+  const pipeline = document.querySelector('.pipeline-visual');
+  if (pipeline) {
+    const picture = pipeline.querySelector('picture');
+    const narrow = matchMedia('screen and (max-width: 60rem)');
+    const zoom = document.createElement('button');
+    zoom.type = 'button';
+    zoom.setAttribute('aria-label', 'Zoom Figure 1');
+    zoom.setAttribute('aria-describedby', 'pipeline-caption');
+    zoom.addEventListener('click', event => {
+      const enlarge = zoom.getAttribute('aria-pressed') !== 'true';
+      const bounds = pipeline.getBoundingClientRect();
+      // Center the selected Keynote panel, including taps near its edges.
+      const x = event.detail ? (event.clientX - bounds.left) / bounds.width * 1179 : 0;
+      const center = x < 326 ? 162 : x < 579 ? 453 : x < 905 ? 744 : 1042;
+      zoom.setAttribute('aria-pressed', String(enlarge));
+      pipeline.scrollLeft = enlarge ? center / 1179 * zoom.offsetWidth - bounds.width / 2 : 0;
+    });
+    function adaptPipeline() {
+      if (narrow.matches) {
+        zoom.setAttribute('aria-pressed', 'false');
+        picture.replaceWith(zoom);
+        zoom.append(picture);
+      } else if (zoom.isConnected) {
+        zoom.replaceWith(picture);
+      }
+    }
+    narrow.addEventListener('change', adaptPipeline);
+    adaptPipeline();
+  }
+
+  /* Figure 2. Domain distribution. */
   const domFig = document.getElementById('fig-domains');
   if (domFig) {
     const DOMAINS = [
-      { id: 'social', name: 'Social, Q&A & chat', short: 'Social', fill: '#d8e8f8', sw: '#3b76b2',
+      { id: 'social', name: 'Social, Q&A & chat', short: 'Social',
         train: 14805, dev: 7196, test: 14286,
         sources: 'Stack Exchange, WikiConv, Topical-Chat, Civil Comments' },
-      { id: 'creative', name: 'Creative writing', short: 'Creative', fill: '#d5eee6', sw: '#1b7a64',
+      { id: 'creative', name: 'Creative writing', short: 'Creative',
         train: 14211, dev: 5817, test: 11437,
         sources: 'HippoCorpus, Standard Ebooks, SCP Tales, CMU Movie Summaries' },
-      { id: 'reviews', name: 'Consumer reviews', short: 'Reviews', fill: '#fbe8c7', sw: '#c27b25',
+      { id: 'reviews', name: 'Consumer reviews', short: 'Reviews',
         train: 8405, dev: 6524, test: 13048,
         sources: 'Google Local, Amazon Reviews, Food.com, IFDB' },
-      { id: 'professional', name: 'Professional & finance', short: 'Prof.', fill: '#e5e2f8', sw: '#6256b5',
+      { id: 'professional', name: 'Professional & finance', short: 'Prof.',
         train: 8079, dev: 2948, test: 5681,
         sources: 'GovReport, Caselaw, Fed Beige Book, Enron, GitLab' },
-      { id: 'science', name: 'Scientific & medical', short: 'Science', fill: '#dcf0df', sw: '#2e854a',
+      { id: 'science', name: 'Scientific & medical', short: 'Science',
         train: 5558, dev: 3567, test: 7135,
         sources: 'PLOS, eLife, arXiv Abstracts, MedQuAD' },
-      { id: 'web', name: 'General web & blogs', short: 'Web', fill: '#f1e2f4', sw: '#8d4c9e',
+      { id: 'web', name: 'General web & blogs', short: 'Web',
         train: 3464, dev: 2249, test: 4796,
         sources: 'GOV.UK Blogs, Kubernetes Blog, OANC, IteraTeR' },
-      { id: 'essays', name: 'Essays & academic', short: 'Essays', fill: '#fadede', sw: '#b94a48',
+      { id: 'essays', name: 'Essays & academic', short: 'Essays',
         train: 2787, dev: 1440, test: 2991,
         sources: 'KLiCKe, PERSUADE 2.0, ELLIPSE, PELIC, ILCoWE' },
-      { id: 'news', name: 'News', short: 'News', fill: '#dceef4', sw: '#3b8299',
+      { id: 'news', name: 'News', short: 'News',
         train: 2069, dev: 2208, test: 4416,
         sources: 'English Wikinews, Global Voices, FRUS' },
-      { id: 'reference', name: 'Reference & educational', short: 'Ref.', fill: '#ebe8e1', sw: '#787166',
+      { id: 'reference', name: 'Reference & educational', short: 'Ref.',
         train: 2012, dev: 1412, test: 2824,
         sources: 'KILT Wikipedia, OpenStax, Wikibooks, MDN Docs' }
     ];
@@ -247,8 +276,7 @@
       const seg = document.createElement('div');
       seg.className = 'dom-seg-1l';
       seg.tabIndex = 0;
-      seg.style.setProperty('--seg-fill', d.fill);
-      seg.style.setProperty('--seg-sw', d.sw);
+      seg.dataset.domain = d.id;
       seg.innerHTML = `<span class="dom-seg-txt"></span>`;
       seg.addEventListener('mouseenter', () => focusDomain(d.id));
       seg.addEventListener('focus', () => focusDomain(d.id));
@@ -259,7 +287,8 @@
       const ki = document.createElement('span');
       ki.className = 'dom-key-item';
       ki.tabIndex = 0;
-      ki.innerHTML = `<i style="background:${d.fill};border-color:${d.sw}"></i><span class="dk-txt"></span>`;
+      ki.dataset.domain = d.id;
+      ki.innerHTML = `<i></i><span class="dk-txt"></span>`;
       ki.addEventListener('mouseenter', () => focusDomain(d.id));
       ki.addEventListener('focus', () => focusDomain(d.id));
       ki.addEventListener('click', () => focusDomain(d.id));
@@ -272,7 +301,7 @@
       const d = DOMAINS.find(x => x.id === id) || DOMAINS[0];
       for (const [k, el] of segMap) el.classList.toggle('is-active', k === d.id);
       for (const [k, el] of keyMap) el.classList.toggle('is-active', k === d.id);
-      infoEl.innerHTML = `· <strong>${esc(d.name)}</strong> (${(100 * d[split] / totals[split]).toFixed(1)}%) — ${esc(d.sources)}`;
+      infoEl.innerHTML = `<strong>${esc(d.name)}</strong> (${(100 * d[split] / totals[split]).toFixed(1)}%) — ${esc(d.sources)}`;
     }
 
     function renderSplit() {
@@ -286,7 +315,7 @@
         const seg = segMap.get(d.id);
         seg.style.flexGrow = String(pct);
         seg.setAttribute('aria-label', `${d.name}: ${pct.toFixed(1)}%`);
-        seg.querySelector('.dom-seg-txt').textContent = pct >= 9.0 ? `${d.short} ${Math.round(pct)}%` : '';
+        seg.querySelector('.dom-seg-txt').innerHTML = pct >= 9.0 ? `<span>${d.short} </span>${Math.round(pct)}%` : '';
         keyMap.get(d.id).querySelector('.dk-txt').textContent = `${d.short} ${pct.toFixed(1)}%`;
       }
       focusDomain(activeId);
@@ -362,7 +391,7 @@
         );
       }).join('');
 
-      outTitleEl.innerHTML = `Labeled output <em>· ${esc(ex.verdict)} (<ins class="draft-revision">Proportion of AI</ins> = ${(100 * ex.f_ai).toFixed(2)}%)</em>`;
+      outTitleEl.innerHTML = `Labeled output <em>· ${esc(ex.verdict)} (Proportion of AI = ${(100 * ex.f_ai).toFixed(2)}%)</em>`;
 
       const labCls = { H: 'cl-h', AA: 'cl-aa', AG: 'cl-ag' };
       const leadHtml = ex.lead_words > 0

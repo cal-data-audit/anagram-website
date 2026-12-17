@@ -3,7 +3,6 @@
   const fig = document.getElementById('fig-timeline');
   if (!fig) return;
 
-  // Percentages replayed by reports/blog-release/operating-points/generator_detection.py.
   const MODELS = [
   {
     "name": "Llama 3.3 70B",
@@ -540,12 +539,12 @@
 ];
 
   const BASELINES = [
-    { id: 'EditLens Llama', short: 'EditLens (3B)', label: 'EditLens 3B', color: '#6250d6', cutIdx: 2, isEL: true, fpr1: '0.91%' },
-    { id: 'EditLens RoBERTa', short: 'EditLens (355M)', label: 'EditLens 355M', color: '#a855a0', cutIdx: 2, isEL: true, fpr1: '0.96%' },
-    { id: 'ProseLens 30B', short: 'ProseLens (30B-A3B)', label: 'ProseLens 30B-A3B', color: '#0d7a6f', cutIdx: 15, isEL: false, fpr1: '0.97%' },
-    { id: 'ProseLens ModernBERT', short: 'ProseLens (395M)', label: 'ProseLens 395M', color: '#c47f2b', cutIdx: 15, isEL: false, fpr1: '0.98%' },
-    { id: 'Fast-DetectGPT', short: 'Fast-DetectGPT', label: 'Fast-DetectGPT', color: '#78716c', cutIdx: null, isEL: false, fpr1: '1.06%' },
-    { id: 'Binoculars', short: 'Binoculars', label: 'Binoculars', color: '#64748b', cutIdx: null, isEL: false, fpr1: '1.10%' }
+    { id: 'EditLens Llama', short: 'EditLens (3B)', label: 'EditLens 3B', color: 'var(--tl-el)', cutIdx: 2, isEL: true, fpr1: '0.91%' },
+    { id: 'EditLens RoBERTa', short: 'EditLens (355M)', label: 'EditLens 355M', color: 'var(--tl-roberta)', cutIdx: 2, isEL: true, fpr1: '0.96%' },
+    { id: 'ProseLens 30B', short: 'ProseLens (30B-A3B)', label: 'ProseLens 30B-A3B', color: 'var(--tl-pl)', cutIdx: 15, isEL: false, fpr1: '0.97%' },
+    { id: 'ProseLens ModernBERT', short: 'ProseLens (395M)', label: 'ProseLens 395M', color: 'var(--tl-modern)', cutIdx: 15, isEL: false, fpr1: '0.98%' },
+    { id: 'Fast-DetectGPT', short: 'Fast-DetectGPT', label: 'Fast-DetectGPT', color: 'var(--tl-fast)', cutIdx: null, isEL: false, fpr1: '1.06%' },
+    { id: 'Binoculars', short: 'Binoculars', label: 'Binoculars', color: 'var(--tl-binoculars)', cutIdx: null, isEL: false, fpr1: '1.10%' }
   ];
 
   const METRIC_LABELS = {
@@ -592,7 +591,7 @@
     btn.dataset.id = b.id;
     btn.style.setProperty('--c', b.color);
     btn.setAttribute('role', 'checkbox');
-    btn.innerHTML = `<span class="tl-chk" aria-hidden="true">✓</span><i style="background:${b.color}" aria-hidden="true"></i><span class="${b.id === 'ProseLens 30B' ? 'draft-revision' : ''}">${b.label}</span>`;
+    btn.innerHTML = `<span class="tl-chk" aria-hidden="true">✓</span><i style="background:${b.color}" aria-hidden="true"></i><span>${b.label}</span>`;
     btn.addEventListener('click', () => {
       const activeIds = selections[metric];
       const pos = activeIds.indexOf(b.id);
@@ -706,27 +705,27 @@
     const xPL = (xAt(15) + xAt(16)) / 2;
 
     if (elSeries) {
-      el('rect', { x: padL, y: padT, width: xCut - padL, height: ph, fill: '#f3f1fb', opacity: 0.85 }, svg);
+      el('rect', { x: padL, y: padT, width: xCut - padL, height: ph, fill: 'var(--tl-el-era)', opacity: 0.85 }, svg);
     } else if (plSeries) {
-      el('rect', { x: padL, y: padT, width: xPL - padL, height: ph, fill: '#eef8f6', opacity: 0.7 }, svg);
+      el('rect', { x: padL, y: padT, width: xPL - padL, height: ph, fill: 'var(--tl-pl-era)', opacity: 0.7 }, svg);
     }
 
     for (const v of yTicks) {
       const y = yAt(v);
-      el('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: '#ebedf0', 'stroke-width': 1 }, svg);
+      el('line', { x1: padL, x2: W - padR, y1: y, y2: y, stroke: 'var(--tl-grid)', 'stroke-width': 1 }, svg);
       el('text', { x: padL - 7, y: y + 3.5, 'text-anchor': 'end', class: 'tl-axis' }, svg, `${v}%`);
     }
     el('line', { x1: padL, x2: W - padR, y1: padT + ph, y2: padT + ph, stroke: '#9ca3af', 'stroke-width': 1 }, svg);
 
     if (elSeries) {
       el('line', { x1: xCut, x2: xCut, y1: padT - 5, y2: padT + ph, stroke: elSeries.color, 'stroke-width': 1.3 }, svg);
-      el('text', { x: xCut, y: padT - 10, 'text-anchor': 'middle', class: 'tl-cutoff draft-revision-svg', fill: elSeries.color }, svg, 'EditLens cutoff · Jun 2025');
+      el('text', { x: xCut, y: padT - 10, 'text-anchor': 'middle', class: 'tl-cutoff', fill: elSeries.color }, svg, 'EditLens cutoff · Jun 2025');
       el('text', { x: xCut - 6, y: padT + ph - 7, 'text-anchor': 'end', class: 'tl-era' }, svg, '← before');
       el('text', { x: xCut + 6, y: padT + ph - 7, 'text-anchor': 'start', class: 'tl-era' }, svg, 'after →');
     }
     if (plSeries) {
       el('line', { x1: xPL, x2: xPL, y1: padT - 5, y2: padT + ph, stroke: plSeries.color, 'stroke-width': 1.25, 'stroke-dasharray': '3 3' }, svg);
-      el('text', { x: xPL, y: padT - 10, 'text-anchor': 'middle', class: 'tl-cutoff draft-revision-svg', fill: plSeries.color }, svg, 'ProseLens paper · Oct 2026');
+      el('text', { x: xPL, y: padT - 10, 'text-anchor': 'middle', class: 'tl-cutoff', fill: plSeries.color }, svg, 'ProseLens paper · Oct 2026');
     }
 
     const cursorLine = el('line', { x1: xAt(selectedIdx), x2: xAt(selectedIdx), y1: padT, y2: padT + ph, stroke: '#cbd5e1', 'stroke-width': 1.1, 'stroke-dasharray': '2 2' }, svg);
@@ -745,7 +744,7 @@
       el('line', { x1: tx, x2: tx, y1: padT + ph, y2: padT + ph + 4, stroke: '#6b7280', 'stroke-width': 1 }, svg);
       el('text', { x: tx, y: padT + ph + 15, 'text-anchor': t.anchor, class: 'tl-axis' }, svg, t.text);
     }
-    el('text', { x: padL + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'tl-axis-title checklist-revision-svg' }, svg, 'Generators in release order');
+    el('text', { x: padL + pw / 2, y: H - 6, 'text-anchor': 'middle', class: 'tl-axis-title' }, svg, 'Generators in release order');
 
     const gTraces = el('g', {}, svg);
     if (!selectedLab) {
@@ -839,7 +838,7 @@
           const pts = `${cx.toFixed(1)},${(cy - s).toFixed(1)} ${(cx + s).toFixed(1)},${cy.toFixed(1)} ${cx.toFixed(1)},${(cy + s).toFixed(1)} ${(cx - s).toFixed(1)},${cy.toFixed(1)}`;
           node = el('polygon', {
             points: pts,
-            fill: '#ffffff',
+            fill: 'var(--reading-bg)',
             stroke: d.color,
             'stroke-width': 2.0,
             opacity: dim ? 0.16 : 1,
@@ -853,8 +852,8 @@
             cx: cx.toFixed(1),
             cy: cy.toFixed(1),
             r,
-            fill: hollowSeen ? '#ffffff' : d.color,
-            stroke: hollowSeen ? d.color : '#ffffff',
+            fill: hollowSeen ? 'var(--reading-bg)' : d.color,
+            stroke: hollowSeen ? d.color : 'var(--reading-bg)',
             'stroke-width': hollowSeen ? 2.0 : (isSel ? 1.5 : 1.0),
             opacity: dim ? 0.16 : 1
           }, gDots);

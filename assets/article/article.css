@@ -7,12 +7,11 @@ d-article {
   --reading-muted: color-mix(in srgb, var(--reading-ink) 68%, var(--reading-bg));
   --reading-rule: color-mix(in srgb, var(--reading-ink) 17%, var(--reading-bg));
   --reading-tint: color-mix(in srgb, var(--reading-accent) 5%, var(--reading-bg));
-  --reading-sans: Roboto, sans-serif;
+  --reading-sans: "Source Sans 3", "Source Sans Pro", -apple-system, BlinkMacSystemFont, Helvetica, Arial, sans-serif;
   --table-type: .875rem;
   --table-note: .75rem;
   --table-title: 1.125rem;
 }
-html[data-theme=dark] d-article { --reading-accent: #84cec4; --reading-ochre: #efb380; }
 d-article .dateline, d-article .refs .meta { color: var(--reading-muted); font-size: .92em; }
 d-article .cite { font-size: .78em; white-space: nowrap; }
 d-article .refs { padding: 0; list-style: none; }
@@ -247,36 +246,21 @@ d-article .baseline-scores :is(thead tr:last-child th, tbody td):nth-child(n+8) 
   d-article .release-matrix tbody td:nth-child(8) { grid-column: auto; }
 }
 
-/* Preserve edits in the source and show their colors in the opt-in review view. */
-d-article { --revision-ink: #a41c31; --checklist-ink: #1558bc; }
-html[data-theme="dark"] d-article { --revision-ink: #ff92a2; --checklist-ink: #7ab4ff; }
 d-article ins:is(.draft-revision, .checklist-revision) { text-decoration: none; }
-d-article[data-show-edits] .draft-revision,
-d-article[data-show-edits] .draft-revision :is(a, code, strong, em, small) {
-  color: var(--revision-ink);
-  text-decoration: none;
-}
-d-article[data-show-edits] .draft-revision a { text-decoration: underline; }
-d-article[data-show-edits] svg .draft-revision-svg { fill: var(--revision-ink); }
-d-article[data-show-edits] .checklist-revision,
-d-article[data-show-edits] .checklist-revision :is(li, p, a, code, strong, em, small, ins, span) {
-  color: var(--checklist-ink);
-  text-decoration: none;
-}
-d-article[data-show-edits] .checklist-revision a { text-decoration: underline; }
-d-article[data-show-edits] svg .checklist-revision-svg { fill: var(--checklist-ink); }
 
 :root { --anagram-ink: #002676; }
-html[data-theme="dark"] { --anagram-ink: #9fd1ff; }
 :root .anagram-name { color: var(--anagram-ink); }
 #anagram-projects a {
-  /* The conference template marks its default article link color as important. */
-  color: var(--anagram-ink) !important;
+  color: var(--anagram-ink);
   text-decoration: underline;
   text-decoration-thickness: .12em;
   text-underline-offset: .15em;
 }
 
+#running-anagram-in-your-browser { text-wrap: balance; }
+.plugin-copy { text-wrap: pretty; }
+.plugin-copy .keep-together { display: inline-block; max-width: 100%; }
+#anagram-plugin-installation { scroll-margin-top: 1.5rem; }
 #anagram-plugin-demo { container-type: inline-size; }
 .plugin-screenshot { display: grid; gap: 1rem; align-items: start; }
 .plugin-screenshot > figure { min-width: 0; margin: 0; }
@@ -299,3 +283,30 @@ html[data-theme="dark"] { --anagram-ink: #9fd1ff; }
 @container (min-width: 56rem) {
   .plugin-screenshot { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+
+#plugin-preview {
+  width: min(54rem, 96vw);
+  max-width: 96vw;
+  max-height: 92dvh;
+  padding: 0;
+  border-radius: .5rem;
+  border: 1px solid var(--divider, #dce3eb);
+  background: var(--surface, white);
+  color: inherit;
+}
+#plugin-preview[open] { display: flex; flex-direction: column; }
+#plugin-preview::backdrop { background: #070b12c9; }
+#plugin-preview form {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-left: 1rem;
+  font: 500 .9rem/1 var(--copy);
+}
+#plugin-preview button { display: block; padding: 0; border: 0; background: transparent; color: inherit; }
+#plugin-preview button:focus-visible { outline-offset: -3px; }
+#plugin-preview form button { width: 2.75rem; height: 2.75rem; cursor: pointer; font-size: 1.5rem; }
+#plugin-preview .preview-scroll { overflow: auto; overscroll-behavior: contain; }
+.preview-scroll button { width: 100%; cursor: zoom-in; }
+.preview-scroll button[aria-pressed="true"] { width: clamp(47rem, 150%, 82.25rem); cursor: zoom-out; }
+.preview-scroll img { display: block; width: 100%; height: auto; }

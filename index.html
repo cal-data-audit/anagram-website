@@ -2,22 +2,38 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="color-scheme" content="light dark">
+  <script>
+    try {
+      const saved = localStorage.getItem('anagram-theme');
+      if (saved === 'light' || saved === 'dark') {
+        document.querySelector('meta[name="color-scheme"]').content = saved;
+      }
+    } catch { /* Storage may be blocked. */ }
+  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Democratizing Pangram-style AI text detection with an evolving data pipeline, an open training recipe, and a local browser extension.">
   <meta name="author" content="Haoxiang Sun, Matthew Finlayson, Sewon Min">
   <meta name="article-revision" content="b5287b10cc4fa158b58633db37ab373d08b37d28d622d4b79e992dbb25281a9b">
   <title>Anagram: An Open-Source, Continually Updated Benchmark and Detector Family for Fine-Grained AI Text Detection</title>
+  <link rel="preload" as="font" type="font/woff2" href="theme/fonts/source-sans-3-normal-400-700.woff2" crossorigin>
   <link rel="stylesheet" href="theme/fonts/fonts.css">
-  <link rel="stylesheet" href="assets/article/article.css?v=593fb93e">
-<link rel="stylesheet" href="assets/article/pipeline.css?v=c533f21b">
-<script defer src="assets/article/js/article.js?v=c9175f4f"></script>
-<script defer src="assets/article/js/task-examples-data.js?v=2c5eaa05"></script>
-<script defer src="assets/article/js/match-walkthrough-data.js?v=e18d5e14"></script>
-<script defer src="assets/article/js/pipeline-widgets.js?v=b4bf45dc"></script>
-<script defer src="assets/article/js/timeline.js?v=afa16778"></script>
+  <link rel="stylesheet" href="assets/article/article.css?v=af76cc6cb2">
+  <link rel="stylesheet" href="assets/article/pipeline.css?v=55da06ebc2">
+  <script defer src="assets/article/js/article.js?v=7307cb990c"></script>
+  <script defer src="assets/article/js/task-examples-data.js?v=2c5eaa05"></script>
+  <script defer src="assets/article/js/match-walkthrough-data.js?v=e18d5e14"></script>
+  <script defer src="assets/article/js/pipeline-widgets.js?v=1ba724d6f2"></script>
+  <script defer src="assets/article/js/timeline.js?v=ae4f9d371c"></script>
 
   <link rel="stylesheet" href="theme/bigfoot/bigfoot-number.css">
-  <link rel="stylesheet" href="theme/article-layout.css?v=79a839b1">
+  <link rel="stylesheet" href="theme/article-layout.css?v=8f88fc81dc">
+  <link rel="stylesheet" id="dark-styles" href="theme/dark.css?v=664f747e38" media="(prefers-color-scheme: dark)">
+  <script>
+    const scheme = document.querySelector('meta[name="color-scheme"]').content;
+    if (scheme !== 'light dark') document.getElementById('dark-styles').media = scheme === 'dark' ? 'all' : 'not all';
+  </script>
+  <script defer src="theme/appearance.js?v=d4ce5d304b"></script>
   <script defer src="theme/bigfoot/jquery.min.js"></script>
   <script defer src="theme/bigfoot/bigfoot.min.js"></script>
   <script defer src="theme/footnotes.js"></script>
@@ -27,11 +43,20 @@
 <a class="skip-link" href="#article-title">Skip to article</a>
 <main class="post-layout">
   <nav class="post-toc" aria-label="Article contents">
-    <details class="contents" open>
+    <details class="contents">
       <summary>Contents</summary>
       <ul><li><a href="#data-pipeline-and-preparation">Data pipeline and preparation</a><ul><li><a href="#seed-documents-and-task-list">Seed documents and task list</a></li><li><a href="#composing-documents-and-tasks">Composing documents and tasks</a></li><li><a href="#cleaning-and-labeling">Cleaning and labeling</a></li><li><a href="#benchmark-statistics">Statistics</a></li></ul></li><li><a href="#evaluating-existing-detectors">AnagramBench: Evaluating existing detectors</a><ul><li><a href="#newer-models">Takeaway 1: Static detectors degrade on newer models</a></li><li><a href="#task-coverage">Takeaway 2: Broad task coverage matters—complex and real-world workflows are still challenging</a></li></ul></li><li><a href="#training-anagram">AnagramDetector: Training our own detectors</a><ul><li><a href="#results-on-anagrambench">Results on AnagramBench</a></li><li><a href="#pangram-comparison">Comparison with Pangram 4.1</a></li><li><a href="#third-party-benchmarks">Third-party evaluations and fairness</a></li></ul></li><li><a href="#running-anagram-in-your-browser">AnagramPlugin: Running our detectors in your browser</a></li><li><a href="#current-gaps">Conclusions and future work</a></li><li><a href="#acknowledgements">Acknowledgements</a></li><li><a href="#references">References</a></li></ul>
     </details>
   </nav>
+  <button type="button" class="theme-toggle" aria-label="Switch to dark mode" hidden>
+    <svg class="moon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M20.7 14A9 9 0 0 1 10 3.3 9 9 0 1 0 20.7 14Z"/>
+    </svg>
+    <svg class="sun" viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="4"/>
+      <path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/>
+    </svg>
+  </button>
   <article class="post" aria-labelledby="article-title">
     <header class="post-header">
       <h1 id="article-title">Anagram: An Open-Source, Continually Updated Benchmark and Detector Family for Fine-Grained AI Text Detection</h1>
@@ -51,7 +76,7 @@
         <li><a href="https://github.com/CoderBak/anagram-plugin"><svg aria-hidden="true" viewBox="0 0 16 16" aria-hidden="true"><rect x="2.2" y="3" width="11.6" height="10" rx="1.8"/><path d="M2.2 6.1h11.6M5 4.55h.01M7.1 4.55h.01"/></svg><span>Browser extension</span></a></li>
       </ul>
     </header>
-    <d-article class="post-content"><br>
+    <d-article class="post-content">
 <p>As people are collaborating with AI more and more closely, AI tools have been <a href="https://proceedings.mlr.press/v235/liang24b.html">widely used in writing</a>—<a href="https://iclr.cc/Conferences/2027/AIPolicyForAuthors">refining their papers</a> or <a href="https://iclr.cc/Conferences/2027/AIPolicyForReviewers">polishing their reviews</a>—making <strong>AI text detection</strong> (determining whether, and which parts of, a piece of text were generated or edited by an AI model) increasingly important: those texts that are fully generated by AI, though very fluent, usually lack human effort and supervision, and many people are also extremely disappointed when reading AI slop. Although early detectors were often noisy—leaving many people with the impression that AI text detection is unreliable—recent commercial systems, especially Pangram 4 <a class="cite" data-ref="glickenhaus2026pangram4technicalreport" href="#ref-glickenhaus2026pangram4" title="Pangram 4 Technical Report">[5]</a> and GPTZero 5 <a class="cite" data-ref="gptzero2026" href="#ref-gptzero2026" title="GPTZero 5.0">[14]</a>, have shown that <a href="https://www.pangram.com/blog/is-pangram-accurate">accurate detection is possible</a>. Even so, existing open-source work on AI text detection still has two limitations:</p>
 <p><strong>First, the task coverage is limited</strong>. Most existing benchmarks <a class="cite" data-ref="dugan-etal-2024-raid" href="#ref-dugan2024raid" title="RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors">[1]</a><wbr><a class="cite" data-ref="wang-etal-2024-m4" href="#ref-wang2024m4" title="M4: Multi-generator, Multi-domain, and Multi-lingual Black-Box Machine-Generated Text Detection">[2]</a><wbr><a class="cite" data-ref="li-etal-2024-mage" href="#ref-li2024mage" title="MAGE: Machine-generated Text Detection in the Wild">[3]</a><wbr><a class="cite" data-ref="NEURIPS2024_b61bdf7e" href="#ref-wu2024detectrl" title="DetectRL: Benchmarking LLM-Generated Text Detection in Real-World Scenarios">[4]</a> are becoming saturated—the strongest detectors <a class="cite" data-ref="glickenhaus2026pangram4technicalreport" href="#ref-glickenhaus2026pangram4" title="Pangram 4 Technical Report">[5]</a> already behave near perfectly on them—and they remain limited to binary classification of human text vs. fully AI-generated text, or at best, simple cases where only a series of fixed operations (polishing, rewriting or continuing a human text, etc.) are applied to a document <a class="cite" data-ref="zhang-etal-2024-llm" href="#ref-zhang2024mixset" title="LLM-as-a-Coauthor: Can Mixed Human-Written and Machine-Generated Text Be Detected?">[6]</a><wbr><a class="cite" data-ref="artemova-etal-2025-beemo" href="#ref-artemova2025beemo" title="Beemo: Benchmark of Expert-edited Machine-generated Outputs">[7]</a><wbr><a class="cite" data-ref="saha-feizi-2025-almost" href="#ref-saha2025apteval" title="Almost AI, Almost Human: The Challenge of Detecting AI-Polished Writing">[8]</a><wbr><a class="cite" data-ref="ICLR2026_c7d936e6" href="#ref-thai2026editlens" title="EditLens: Quantifying the Extent of AI Editing in Text">[9]</a><wbr><a class="cite" data-ref="Dugan_Ippolito_Kirubarajan_Shi_Callison-Burch_2023" href="#ref-dugan2023roft" title="Real or Fake Text?: Investigating Human Ability to Detect Boundaries between Human-Written and Machine-Generated Text">[10]</a>. However, the ways in which people use AI are getting increasingly complex: replying to someone in a thread, rewriting one paragraph in the style of another—and these tasks depend on context that is beyond a single document.</p>
 <p><strong>Second, the ability to keep up-to-date is limited</strong>. In practice, AI models are iterating at such a high speed that, even as human users, we can clearly feel their writing style shifting over time. However, most work still relies on outdated datasets (e.g. RAID <a class="cite" data-ref="dugan-etal-2024-raid" href="#ref-dugan2024raid" title="RAID: A Shared Benchmark for Robust Evaluation of Machine-Generated Text Detectors">[1]</a>) and old generators (e.g. GPT-4o). More fundamentally, a <em>manually built, static</em> benchmark, inherently can’t keep up with new model releases—by the time the benchmark or detector comes out, the generators it considers are often already outdated, making it less effective on newer models (e.g. GPT-6.2).</p>
@@ -67,7 +92,10 @@
 <p>The workflow sounds straightforward, but the challenge lies in how to scale it up while keeping the tasks realistic and stopping detectors from learning shortcuts from domain or formatting cues. One of the simplest—and currently most common—approaches is to collect a large number of human-written documents together with various types of editing prompts (e.g. <em>“slightly rewrite this text”</em> or <em>“restructure this piece so it doesn’t look like it was generated by AI”</em>) and then pair them together. However, this limits the diversity of tasks—as shown in the three examples we mentioned previously, the ways in which people use AI are incredibly and increasingly complex. Thus, our pipeline starts with gathering seed documents and a list of tasks.</p>
 <figure class="l-page anagram-pipeline" id="fig-pipeline" aria-labelledby="pipeline-caption">
   <div class="pipeline-visual">
-    <img src="assets/article/pipeline/fig1-pipeline.svg" alt="Public source texts and writing tasks form prompts for generators. The responses are cleaned and compared with the human texts to label passages for AnagramBench and the detectors." loading="eager" decoding="async">
+    <picture>
+      <source media="(prefers-color-scheme: dark)" srcset="assets/article/pipeline/fig1-pipeline.svg?v=33d2606fd0#dark">
+      <img src="assets/article/pipeline/fig1-pipeline.svg?v=33d2606fd0" alt="Public source texts and writing tasks form prompts for generators. The responses are cleaned and compared with the human texts to label passages for AnagramBench and the detectors." loading="eager" decoding="async">
+    </picture>
   </div>
   <figcaption id="pipeline-caption"><span class="fn">Figure 1.</span> <strong>Overview of Anagram.</strong> <strong>(1)</strong> We <a href="#seed-documents-and-task-list">collect documents and tasks from a variety of sources</a> and <a href="#composing-documents-and-tasks">compose them into requests</a>. <strong>(2)</strong> We send these requests to a list of LLMs and get their responses. <strong>(3)</strong> We <a href="#cleaning-and-labeling">clean and label</a> each response by comparing the original human version with the AI version to give every clause a label.</figcaption>
 </figure>
@@ -264,8 +292,10 @@
 <p>Across the 30 tasks we evaluated, we find that detectors exhibit uneven and varied performances. They are good at traditional tasks such as writing on a given topic or responding to open-ended questions. However, performance drops on more interactive and complex scenarios—showing why broad task coverage is also needed when constructing the training data and benchmarks.</p>
 <figure class="anagram-task-recall" id="baseline-task-recall" aria-labelledby="baseline-task-recall-caption">
   <picture>
-    <source media="(max-width: 33rem)" srcset="assets/figures/baseline-task-recall-mobile.svg">
-    <img src="assets/figures/baseline-task-recall.svg" style="display:block;width:100%;max-width:760px;height:auto;margin-inline:auto" loading="lazy" alt="Assignment essay, Open-ended prompt, Comment reply, Conversation reply, and Continuation have mean supervised binary AI recall of 92.4%, 83.9%, 80.6%, 68.5%, and 64.8%, and mean three-way accuracy of 50.2%, 58.5%, 41.4%, 23.8%, and 18.7%.">
+    <source media="(max-width: 33rem) and (prefers-color-scheme: dark)" data-size="(max-width: 33rem)" srcset="assets/figures/baseline-task-recall-mobile.svg?v=fac9062e55#dark" width="420" height="249">
+    <source media="(max-width: 33rem)" srcset="assets/figures/baseline-task-recall-mobile.svg?v=fac9062e55" width="420" height="249">
+    <source media="(prefers-color-scheme: dark)" srcset="assets/figures/baseline-task-recall.svg?v=aaea145d24#dark">
+    <img src="assets/figures/baseline-task-recall.svg?v=aaea145d24" width="760" height="253" style="display:block;width:100%;max-width:760px;height:auto;margin-inline:auto" loading="lazy" alt="Assignment essay, Open-ended prompt, Comment reply, Conversation reply, and Continuation have mean supervised binary AI recall of 92.4%, 83.9%, 80.6%, 68.5%, and 64.8%, and mean three-way accuracy of 50.2%, 58.5%, 41.4%, 23.8%, and 18.7%.">
   </picture>
   <figcaption id="baseline-task-recall-caption"><span class="fn">Figure 6.</span> <strong>Document-level binary and three-way detection across tasks.</strong> We take the average score of two EditLens and two ProseLens models' evaluation to compare the difficulty of tasks.</figcaption>
 </figure>
@@ -729,11 +759,27 @@
 </tbody>
 </table></div>
 <h2 id="running-anagram-in-your-browser">AnagramPlugin: Running our detectors in your browser</h2>
-<p>People read huge amounts of text every day. However, as AI becomes increasingly used in writing, it brings a flood of “AI slop”—such as messages from email bots, Twitter bots, or irresponsible reviewers who rely entirely on AI to generate their peer reviews. One way to detect AI in a piece of text is, of course, to paste it into Pangram or GPTZero—but this is very time-consuming and disrupts the flow of reading. Alternatively, you could use <a href="https://www.pangram.com/solutions/integrations">Pangram’s official plugin</a>, but some people may have concerns about <a href="https://www.pangram.com/data-privacy">sending text to Pangram</a>. Given that our model can run on a personal computer, we built <strong>AnagramPlugin</strong>, which shows AI labels for the text you are reading in real time—from your email inbox to Twitter or OpenReview—using entirely local inference. It scans English passages of at least 50 words on sites you allow, and you can open Google Docs and PDFs in its reading view.</p>
-<p>Because web pages are often fragmented, we sometimes have to process one paragraph at a time (i.e. short inputs)—in our Paloma evaluation, about 1% of human-written documents overall had at least one sentence labeled AI-assisted or AI-generated, and for short documents of 50–99 words, that figure was closer to 2%. Thus, our detector can flag human writing as AI, so we recommend using Pangram for a double check and treating our results with caution.</p>
-<p>We’ve submitted AnagramPlugin to the Chrome Web Store for review. In the meantime, you can install the <a href="https://github.com/CoderBak/anagram-plugin">research preview from GitHub</a> using Chrome’s Developer mode.</p>
-<p>For instance, in the example shown below, we ask GPT-6.2 Astra (high) to (1) write about the background of <a href="https://aclanthology.org/2020.emnlp-main.550/">a 2020 paper</a> from memory, (2) copy a paragraph from the paper, and (3) write a summary of that paragraph. Red and yellow underlines represent “AI-generated” and “AI-assisted,” respectively. The prompt section and the copy from the paper are both correctly labeled as “Human” because they were written by humans. The background section is correctly labeled as “AI-generated” because it is not based on some human input, and the summary section, except for its opening sentence, is correctly labeled as “AI-assisted” because it was a summary of a human-written paragraph and should not be considered purely AI-generated.</p>
+<p class="plugin-copy">People read huge amounts of text every day. However, as AI becomes increasingly used in writing, it brings a flood of “AI slop”—such as messages from email bots, Twitter bots, or irresponsible reviewers who rely entirely on AI to generate their peer reviews. One way to detect AI in a piece of text is, of course, to paste it into Pangram or GPTZero—but this is very time-consuming and disrupts the flow of reading. Alternatively, you could use <a href="https://www.pangram.com/solutions/integrations">Pangram’s official plugin</a>, but some people may have concerns about <a href="https://www.pangram.com/data-privacy">sending text to Pangram</a>. Given that our model can run on a personal computer, we built <strong>AnagramPlugin</strong>, which shows AI labels for the text you are reading in real time—from your email inbox to Twitter or OpenReview—using entirely local inference. It scans English passages of at least 50 words on sites you allow, and you can open Google Docs and PDFs <span class="keep-together">in its reading view.</span></p>
+<p class="plugin-copy">Because web pages are often fragmented, we sometimes have to process one paragraph at a time (i.e. short inputs)—in our Paloma evaluation, about 1% of human-written documents overall had at least one sentence labeled AI-assisted or AI-generated, and for short documents of 50–99 words, that figure was closer to 2%. Thus, our detector can flag human writing as AI, so we recommend using Pangram for a double check and treating our <span class="keep-together">results with caution.</span></p>
+<p class="plugin-copy" id="anagram-plugin-installation">We’ve submitted AnagramPlugin to the Chrome Web Store for review. In the meantime, you can install the <a href="https://github.com/CoderBak/anagram-plugin">research preview from GitHub</a> using <span class="keep-together">Chrome’s Developer mode.</span></p>
+<p class="plugin-copy">For instance, in the example shown below, we ask GPT-6.2 Astra (high) to (1) write about the background of <a href="https://aclanthology.org/2020.emnlp-main.550/">a 2020 paper</a> from memory, (2) copy a paragraph from the paper, and (3) write a summary of that paragraph. Red and yellow underlines represent “AI-generated” and “AI-assisted,” respectively. The prompt section and the copy from the paper are both correctly labeled as “Human” because they were written by humans. The background section is correctly labeled as “AI-generated” because it is not based on some human input, and the summary section, except for its opening sentence, is correctly labeled as “AI-assisted” because it was a summary of a human-written paragraph and should not be <span class="keep-together">considered purely AI-generated.</span></p>
 <figure class="l-page" id="anagram-plugin-demo">
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <filter id="plugin-night" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feColorMatrix result="night" values=".217 -.312 -.825 0 1.008
+                                             -.628  .517 -.793 0 1.019
+                                             -.738 -.012 -.129 0 1.033
+                                               0     0     0   1 0"/>
+        <feColorMatrix in="SourceGraphic" result="greenCap"
+                       values="0    0   0 0 1
+                               .20 -.20 0 0 1
+                               .50 -.50 0 0 1
+                               0    0   0 1 0"/>
+        <feBlend in="night" in2="greenCap" mode="darken"/>
+      </filter>
+    </defs>
+  </svg>
   <div class="plugin-screenshot">
     <figure>
       <figcaption>
@@ -776,5 +822,16 @@
 </d-article>
   </article>
 </main>
+<dialog id="plugin-preview" aria-label="AnagramPlugin screenshot" closedby="any">
+  <form method="dialog">
+    <a href="assets/figures/anagram-plugin-paper-demo.png">Original PNG</a>
+    <button aria-label="Close screenshot" autofocus>×</button>
+  </form>
+  <div class="preview-scroll">
+    <button type="button" aria-label="Zoom screenshot" aria-pressed="false">
+      <img src="assets/figures/anagram-plugin-paper-demo.png" loading="lazy" width="2632" height="3436" alt="Prompt, AI-generated background, quoted passage and AI-assisted summary with AnagramPlugin annotations.">
+    </button>
+  </div>
+</dialog>
 </body>
 </html>

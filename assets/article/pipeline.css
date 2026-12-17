@@ -2,6 +2,15 @@
    Anagram Minimalist, High-Density Figure & Table Styles
    ============================================================================ */
 d-article {
+  --tl-el: #6250d6;
+  --tl-roberta: #a855a0;
+  --tl-pl: #0d7a6f;
+  --tl-modern: #c47f2b;
+  --tl-fast: #78716c;
+  --tl-binoculars: #64748b;
+  --tl-el-era: #f3f1fb;
+  --tl-pl-era: #eef8f6;
+  --tl-grid: #ebedf0;
   --min-ink: var(--reading-ink, #1c1d1f);
   --min-soft: #3f4246;
   --min-muted: var(--reading-muted, #6b7075);
@@ -13,14 +22,6 @@ d-article {
   --sp-h-bg: #e0effe;  --sp-h-bd: #3b82f6;
   --sp-aa-bg: #fef2c7; --sp-aa-bd: #d97706;
   --sp-ag-bg: #ffe4e6; --sp-ag-bd: #e11d48;
-}
-html[data-theme=dark] d-article {
-  --min-soft: #cfd2d6;
-  --min-faint: #252930;
-  --min-surface: #1d2026;
-  --sp-h-bg: rgba(59, 130, 246, .22);  --sp-h-bd: #60a5fa;
-  --sp-aa-bg: rgba(245, 158, 11, .22); --sp-aa-bd: #fbbf24;
-  --sp-ag-bg: rgba(244, 63, 94, .22);  --sp-ag-bd: #fb7185;
 }
 
 /* Shared minimalist figure rhythm & captions */
@@ -143,12 +144,32 @@ d-article .min-seg button.is-active {
 /* ============================================================================
    FIGURE 1: Pipeline SVG
    ============================================================================ */
-.pipeline-visual { background: transparent; padding: 0; }
+.pipeline-visual { overflow-x: auto; }
 .pipeline-visual img { display: block; width: 100%; height: auto; }
+.pipeline-visual button {
+  display: block;
+  width: 100%;
+  background: transparent;
+  padding: 0;
+  border: 0;
+  cursor: zoom-in;
+}
+.pipeline-visual button[aria-pressed="true"] { width: 73.7rem; cursor: zoom-out; }
+.pipeline-visual button:focus-visible { outline-offset: -2px; }
 
 /* ============================================================================
-   FIGURE 2: High-Density 1-Line Domain Bar (Pastel Fills + Crisp Dark Ink)
+   FIGURE 2: Domain distribution
    ============================================================================ */
+[data-domain="social"] { --seg-fill: #d8e8f8; --seg-sw: #3b76b2; }
+[data-domain="creative"] { --seg-fill: #d5eee6; --seg-sw: #1b7a64; }
+[data-domain="reviews"] { --seg-fill: #fbe8c7; --seg-sw: #c27b25; }
+[data-domain="professional"] { --seg-fill: #e5e2f8; --seg-sw: #6256b5; }
+[data-domain="science"] { --seg-fill: #dcf0df; --seg-sw: #2e854a; }
+[data-domain="web"] { --seg-fill: #f1e2f4; --seg-sw: #8d4c9e; }
+[data-domain="essays"] { --seg-fill: #fadede; --seg-sw: #b94a48; }
+[data-domain="news"] { --seg-fill: #dceef4; --seg-sw: #3b8299; }
+[data-domain="reference"] { --seg-fill: #ebe8e1; --seg-sw: #787166; }
+
 .domain-head { flex-wrap: nowrap; gap: .6rem; }
 .domain-head-left {
   display: flex;
@@ -164,6 +185,7 @@ d-article .min-seg button.is-active {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.domain-hover-info::before { content: "· "; }
 .domain-hover-info strong { color: var(--min-soft); font-weight: 600; }
 
 .domain-bar-1l {
@@ -176,6 +198,7 @@ d-article .min-seg button.is-active {
   background: var(--reading-bg);
 }
 .dom-seg-1l {
+  container: segment / inline-size;
   flex: 1 1 0;
   min-width: 8px;
   background: var(--seg-fill);
@@ -183,7 +206,7 @@ d-article .min-seg button.is-active {
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 0 3px;
+  padding: 0;
   cursor: pointer;
   transition: flex-grow .28s ease, box-shadow .12s ease;
 }
@@ -201,6 +224,16 @@ d-article .min-seg button.is-active {
   pointer-events: none;
 }
 
+/* Use percentages alone in narrow segments. The key always shows the exact share. */
+@container segment (width < 5rem) {
+  .dom-seg-txt span { display: none; }
+}
+@media (max-width: 38rem) {
+  .dom-seg-txt span { display: none; }
+}
+@container segment (width < 1.6rem) {
+  .dom-seg-txt { display: none; }
+}
 .domain-key-1l {
   display: flex;
   flex-wrap: wrap;
@@ -224,8 +257,26 @@ d-article .min-seg button.is-active {
   width: 8.5px;
   height: 8.5px;
   border-radius: 1.5px;
-  border: 1px solid;
+  border: 1px solid var(--seg-sw);
+  background: var(--seg-fill);
   flex: none;
+}
+.dom-seg-1l:focus-visible, .domain-toggle button:focus-visible { outline-offset: -2px; }
+@media (max-width: 58rem) {
+  .domain-head { flex-wrap: wrap; row-gap: .3rem; }
+  .domain-head-left { display: contents; }
+  .domain-hover-info {
+    order: 1;
+    flex-basis: 100%;
+    white-space: normal;
+    line-height: 1.4;
+    min-height: 2lh;
+  }
+  .domain-hover-info::before { content: none; }
+  .domain-key-1l { display: grid; grid-template-columns: repeat(3, 1fr); }
+}
+@media (max-width: 22rem) {
+  .domain-key-1l { grid-template-columns: repeat(2, 1fr); }
 }
 .dom-key-item:hover,
 .dom-key-item.is-active {
@@ -342,10 +393,6 @@ d-article .task-chip.held.is-active {
 .glued-src.src-c1 { background: #f3f0fc; border-left-color: #6d28d9; }
 .glued-src.src-c2 { background: #edf5fc; border-left-color: #0369a1; }
 .glued-src.src-c3 { background: #fcf3e9; border-left-color: #c2410c; }
-html[data-theme=dark] .glued-src.src-c0 { background: rgba(21,128,61,.14); }
-html[data-theme=dark] .glued-src.src-c1 { background: rgba(109,40,217,.14); }
-html[data-theme=dark] .glued-src.src-c2 { background: rgba(3,105,161,.14); }
-html[data-theme=dark] .glued-src.src-c3 { background: rgba(194,65,12,.14); }
 .glued-src-label {
   font-size: .69rem;
   font-weight: 600;
@@ -418,7 +465,7 @@ html[data-theme=dark] .glued-src.src-c3 { background: rgba(194,65,12,.14); }
   font-weight: 550;
   line-height: 1.35;
 }
-.dm-seg { flex: 1 1 50%; text-align: center; padding: .08rem .35rem; color: #1c1d1f; white-space: nowrap; }
+.dm-seg { flex: 1 1 50%; text-align: center; padding: .08rem .35rem; color: var(--min-ink); white-space: nowrap; }
 .dm-h  { background: var(--sp-h-bg); border-right: 1px solid rgba(28, 29, 31, 0.16); }
 .dm-ag { background: var(--sp-ag-bg); }
 .dist-mini-grid {
@@ -596,7 +643,6 @@ d-article .tl-chip {
   font: 450 .69rem/1.2 var(--reading-sans);
   padding: .18rem .36rem;
   cursor: pointer;
-  opacity: .58;
   transition: opacity .12s ease, border-color .12s ease, color .12s ease;
 }
 .tl-chip .tl-chk {
@@ -615,7 +661,7 @@ d-article .tl-chip {
 .tl-chip.is-active .tl-chk {
   background: var(--c, var(--min-accent));
   border-color: var(--c, var(--min-accent));
-  color: #ffffff;
+  color: var(--reading-bg);
 }
 .tl-chip i { width: 6.5px; height: 6.5px; border-radius: 50%; flex: none; }
 d-article .tl-chip.is-active {
@@ -690,15 +736,15 @@ d-article .tl-chip.is-disabled { opacity: .22; cursor: not-allowed; }
   width: 7.5px;
   height: 7.5px;
   border-radius: 50%;
-  border: 1.8px solid #4b5563;
-  background: #ffffff;
+  border: 1.8px solid var(--min-soft);
+  background: var(--reading-bg);
 }
 .tl-mk-held {
   display: inline-block;
   width: 7px;
   height: 7px;
-  border: 1.8px solid #4b5563;
-  background: #ffffff;
+  border: 1.8px solid var(--min-soft);
+  background: var(--reading-bg);
   transform: rotate(45deg);
 }
 .tl-mk-unseen {
@@ -706,17 +752,17 @@ d-article .tl-chip.is-disabled { opacity: .22; cursor: not-allowed; }
   width: 7.5px;
   height: 7.5px;
   border-radius: 50%;
-  background: #4b5563;
+  background: var(--min-soft);
 }
 .tl-ln-pre {
   display: inline-block;
   width: 14px;
-  border-top: 1.8px dashed #4b5563;
+  border-top: 1.8px dashed var(--min-soft);
 }
 .tl-ln-post {
   display: inline-block;
   width: 14px;
-  border-top: 2px solid #4b5563;
+  border-top: 2px solid var(--min-soft);
 }
 .tl-axis-title {
   font: 500 10.2px/1 var(--reading-sans);
@@ -730,7 +776,7 @@ d-article .tl-chip.is-disabled { opacity: .22; cursor: not-allowed; }
   font: 600 10.5px/1 var(--reading-sans);
   fill: var(--min-ink);
   paint-order: stroke;
-  stroke: #ffffff;
+  stroke: var(--reading-bg);
   stroke-width: 4px;
   stroke-linejoin: round;
 }
@@ -738,7 +784,7 @@ d-article .tl-chip.is-disabled { opacity: .22; cursor: not-allowed; }
   font: 500 10px/1 var(--reading-sans);
   fill: var(--min-soft);
   paint-order: stroke;
-  stroke: #ffffff;
+  stroke: var(--reading-bg);
   stroke-width: 3.5px;
   stroke-linejoin: round;
 }
@@ -1145,10 +1191,6 @@ d-article {
   --table-baseline: #30586b;
   --table-vendor: #604886;
 }
-html[data-theme=dark] d-article {
-  --table-baseline: #9cc8db;
-  --table-vendor: #cbb5ea;
-}
 d-article .metrics caption {
   color: var(--reading-ink);
   font-weight: 650;
@@ -1356,7 +1398,6 @@ d-article .tex-sum-lim {
 }
 
 @media (max-width: 780px) {
-  .domain-head { flex-wrap: wrap; }
   .task-insp-grid { grid-template-columns: 1fr; }
   .match-stage { grid-template-columns: 1fr; gap: .9rem; }
   .tp-axis-row, .tp-row { grid-template-columns: 9rem minmax(0, 1fr) 3.3rem; gap: .5rem; }
