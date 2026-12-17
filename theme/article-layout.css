@@ -32,6 +32,30 @@ a:hover { text-decoration: underline; }
 .affiliations img.usc { height: 1.85rem; }
 .affiliations img.ai2 { height: 1.5rem; }
 .post-date { margin: .75rem 0 0; font: 400 .875rem/1.5 var(--heading); color: #606060; }
+.post-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem clamp(1rem, 2.5cqi, 1.65rem);
+  padding: 0;
+  margin: .75rem 0 0;
+  list-style: none;
+  font: 600 1rem/1.4 var(--copy);
+}
+.post-links a { display: inline-flex; align-items: center; gap: .375em; min-height: 2rem; }
+.post-links svg { width: 1em; height: 1em; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.post-links span { line-height: 1; text-box: trim-both cap alphabetic; }
+@media (max-width: 48rem) {
+  .post-links {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    column-gap: clamp(.65rem, 3cqi, 1.25rem);
+    font-size: clamp(.875rem, 4cqi, 1rem);
+  }
+  .post-links li:last-child { grid-column: span 2; }
+}
+@media (max-width: 23rem) {
+  .post-links { grid-template-columns: repeat(2, max-content); }
+}
 .post-content { display: block; min-width: 0; overflow-wrap: break-word; }
 .post-content p math {
   font-family: 'Anagram LM Math', math;
