@@ -1,0 +1,103 @@
+d-article {
+  --reading-accent: #84cec4;
+  --reading-ochre: #efb380;
+  --table-baseline: #9cc8db;
+  --table-vendor: #cbb5ea;
+  --tl-el: #b6a5ff;
+  --tl-roberta: #f596da;
+  --tl-pl: #69d5c0;
+  --tl-modern: #ffb766;
+  --tl-fast: #d8cabb;
+  --tl-binoculars: #a2c4e4;
+  --tl-el-era: #2a263e;
+  --tl-pl-era: #153238;
+  --tl-grid: #384452;
+  --min-soft: #cfd2d6;
+  --min-faint: #252930;
+  --min-surface: #1d2026;
+  --sp-h-bg: rgba(59, 130, 246, .22);  --sp-h-bd: #60a5fa;
+  --sp-aa-bg: rgba(245, 158, 11, .22); --sp-aa-bd: #fbbf24;
+  --sp-ag-bg: rgba(244, 63, 94, .22);  --sp-ag-bd: #fb7185;
+}
+
+.glued-src.src-c0 { background: rgba(21,128,61,.14); }
+.glued-src.src-c1 { background: rgba(109,40,217,.14); }
+.glued-src.src-c2 { background: rgba(3,105,161,.14); }
+.glued-src.src-c3 { background: rgba(194,65,12,.14); }
+
+:root {
+  color-scheme: dark;
+  --anagram-ink: #9fd1ff;
+  --global-bg-color: #151a21;
+  --global-text-color: #dce3eb;
+  --secondary: #b3bfcd;
+  --link: #8ac8ff;
+  --surface: #212a36;
+  --divider: #3e4959;
+  background: var(--global-bg-color);
+  color: var(--global-text-color);
+}
+.post-header h1, .contents a[aria-current="location"] {
+  color: #f2f5f9;
+}
+.subtitle, .post-date, .contents > summary, .contents a, .post-content figcaption,
+.citation-group, .bigfoot-footnote__content .meta { color: var(--secondary); }
+.contents > ul { border-color: var(--divider); }
+a, .author-name, .post-content .bigfoot-footnote__button { color: var(--link); }
+.post-content :is(p, figcaption) a {
+  text-decoration: underline;
+  text-underline-offset: .16em;
+  text-decoration-thickness: 1px;
+}
+.post-links a { color: #bdd2ec; }
+.post-links a:hover { color: #ecf5ff; }
+:focus-visible, .post-content .bigfoot-footnote__button:focus-visible {
+  outline-color: var(--link);
+}
+.skip-link, .post-content :where(code:not(pre code)) { background: var(--surface); }
+/* Keep the linework of the two dark wordmarks legible without changing layout. */
+.affiliations .berkeley, .affiliations .usc { filter: brightness(0) invert(.91); }
+.bigfoot-footnote, .bigfoot-footnote__wrapper,
+.bigfoot-footnote__content, .bigfoot-footnote__tooltip {
+  background: var(--surface);
+  color: var(--global-text-color);
+  border-color: var(--divider);
+}
+.bigfoot-footnote.is-active { opacity: 1; }
+.citation-group .bigfoot-footnote { color: var(--global-text-color); }
+.bigfoot-footnote.is-scrollable .bigfoot-footnote__wrapper::before {
+  background-image: linear-gradient(var(--surface), transparent);
+}
+.bigfoot-footnote.is-scrollable .bigfoot-footnote__wrapper::after {
+  background-image: linear-gradient(to top, var(--surface), transparent);
+}
+.theme-toggle { color: #d2deed; }
+.theme-toggle .moon { display: none; }
+.theme-toggle .sun { display: block; }
+
+/* Figure 2. Keep the category hues consistent across the bar and its key. */
+[data-domain="social"] { --seg-fill: #254c74; --seg-sw: #8cc9ff; }
+[data-domain="creative"] { --seg-fill: #1f5149; --seg-sw: #7cdcc6; }
+[data-domain="reviews"] { --seg-fill: #644320; --seg-sw: #ffc580; }
+[data-domain="professional"] { --seg-fill: #463d73; --seg-sw: #bcb0ff; }
+[data-domain="science"] { --seg-fill: #305437; --seg-sw: #a0dfa5; }
+[data-domain="web"] { --seg-fill: #5c3765; --seg-sw: #e3a4f2; }
+[data-domain="essays"] { --seg-fill: #683743; --seg-sw: #ffa3ae; }
+[data-domain="news"] { --seg-fill: #205163; --seg-sw: #83d6ee; }
+[data-domain="reference"] { --seg-fill: #4d4943; --seg-sw: #d8cfc0; }
+.anagram-domains { --min-muted: #c0ccda; }
+.domain-bar-1l { border-color: var(--divider); }
+.dom-seg-1l { border-right-color: var(--global-bg-color); }
+.dom-seg-txt { color: #f6f9ff; }
+.dom-key-item i { background: var(--seg-sw); }
+.dom-key-item.is-active { color: var(--seg-sw); }
+.domain-hover-info strong { color: #edf3fa; }
+d-article .domain-toggle button.is-active { background: #2c474c; color: #c4f6ee; }
+
+/* Map the screenshot's paper and ink to the page palette, preserving verdict colors. */
+.plugin-screenshot img, #plugin-preview img { filter: url(#plugin-night); }
+.plugin-screenshot a { border-radius: .4rem; background: #19202a; }
+.plugin-screenshot figcaption strong { color: var(--global-text-color); }
+.plugin-labels .plugin-human::before { background: #78dfaf; }
+.plugin-labels .plugin-generated::before { border-color: #ff7787; }
+.plugin-labels .plugin-assisted::before { border-color: #ffca5e; }

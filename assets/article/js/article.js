@@ -1,21 +1,16 @@
 (() => {
   const story = document.querySelector('d-article');
   if (!story) return;
-  if (new URLSearchParams(window.location.search).get('edits') === '1') {
-    story.setAttribute('data-show-edits', '');
-  }
 
   // A horizontally scrollable table pins its header to its own scrollport.
   // Account for the part of that scrollport above the visible page.
   const visibleTables = new Set();
-  const navbar = document.querySelector('nav.fixed-top');
   let frame = 0;
   function positionHeaders() {
     frame = 0;
-    const top = Math.max(0, navbar?.getBoundingClientRect().bottom ?? 0);
     const offsets = Array.from(visibleTables, region => {
       const head = region.querySelector('thead');
-      const distance = top - region.getBoundingClientRect().top - region.clientTop;
+      const distance = -region.getBoundingClientRect().top - region.clientTop;
       const limit = region.clientHeight - head.offsetHeight;
       return [region, Math.round(Math.max(0, Math.min(distance, limit))) + 'px'];
     });
@@ -40,7 +35,6 @@
     visibility.observe(region);
     sizes.observe(region);
   }
-  if (navbar) sizes.observe(navbar);
   document.addEventListener('scroll', queueHeaders, {passive: true});
   window.addEventListener('resize', queueHeaders);
 
@@ -92,9 +86,8 @@
   }
 })();
 
-// The introductory project links are authored in Markdown.
 (() => {
-  const labels = document.querySelectorAll('.post-header h1, d-title h1, .post-toc a, d-contents a');
+  const labels = document.querySelectorAll('.post-header h1, .post-toc a');
   for (const label of labels) {
     const terms = label.matches('h1')
       ? /(\bAnagram\b:?|\bFine-Grained AI Text Detection\b)/
@@ -120,4 +113,36 @@
       node.replaceWith(fragment);
     }
   }
+})();
+
+// Keep the full screenshot readable in dark mode. Modified clicks still open the PNG.
+(() => {
+  const dialog = document.querySelector('#plugin-preview');
+  if (!dialog?.showModal) return;
+  const viewport = dialog.querySelector('.preview-scroll');
+  const zoom = viewport.querySelector('button');
+  for (const link of document.querySelectorAll('.plugin-screenshot a')) {
+    link.addEventListener('click', event => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey ||
+          getComputedStyle(document.documentElement).colorScheme !== 'dark') return;
+      event.preventDefault();
+      zoom.setAttribute('aria-pressed', 'false');
+      dialog.showModal();
+      requestAnimationFrame(() => {
+        const split = zoom.offsetHeight * 1626 / 3436;
+        viewport.scrollLeft = 0;
+        viewport.scrollTop = link.matches('.screenshot-bottom') ? split : 0;
+      });
+    });
+  }
+  zoom.addEventListener('click', event => {
+    const rect = zoom.getBoundingClientRect();
+    const x = event.detail ? event.clientX - rect.left : viewport.scrollLeft + viewport.clientWidth / 2;
+    const y = event.detail ? event.clientY - rect.top : viewport.scrollTop + viewport.clientHeight / 2;
+    const left = viewport.scrollLeft;
+    const top = viewport.scrollTop;
+    zoom.setAttribute('aria-pressed', String(zoom.getAttribute('aria-pressed') !== 'true'));
+    const scale = zoom.offsetWidth / rect.width;
+    viewport.scrollTo(left + x * (scale - 1), top + y * (scale - 1));
+  });
 })();

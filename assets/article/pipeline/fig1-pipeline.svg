@@ -1,6 +1,63 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1179.426" height="340" viewBox="0 0 1179.426 340">
+<svg id="dark" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1179.426" height="340" viewBox="0 0 1179.426 340">
 <defs>
+<!-- The page selects #dark. Keep the original Keynote geometry and embedded artwork. -->
+<style>
+  /* Canvas, panels, frame, step numbers and labels. */
+  :root:target rect[fill="rgb(100%, 100%, 100%)"] { fill: none }
+  :root:target path[fill="rgb(100%, 100%, 100%)"] { fill: #1c2430 }
+  :root:target [stroke="rgb(0%, 0%, 0%)"] { stroke: #718297 }
+  :root:target g[fill="rgb(100%, 100%, 100%)"] { fill: #142131 }
+  :root:target path[fill="rgb(0%, 0%, 0%)"] { fill: #abd4ff }
+  :root:target g[fill="rgb(0%, 0%, 0%)"] { fill: #edf3fa }
+  :root:target [fill="rgb(36.862183%, 36.862183%, 36.862183%)"] { fill: #c7d4e5 }
+  :root:target use:is([*|href="#source-17"], [*|href="#source-32"]) { filter: url(#version-dark) }
+  :root:target [stroke="rgb(57.255554%, 57.255554%, 57.255554%)"] { stroke: #899bb0 }
+
+  /* Request callouts and task categories. */
+  :root:target [fill="rgb(99.215698%, 94.117737%, 96.078491%)"] { fill: #3e2639; stroke: #e288b9 }
+  :root:target [fill="rgb(94.117737%, 32.548523%, 61.177063%)"] { fill: #ffc3e0 }
+  :root:target [fill="rgb(91.372681%, 93.725586%, 98.039246%)"] { fill: #203d59 }
+  :root:target [stroke="rgb(22.744751%, 49.803162%, 76.470947%)"] { stroke: #79b6f3 }
+  :root:target [fill="rgb(22.744751%, 49.803162%, 76.470947%)"] { fill: #b5d9ff }
+
+  /* Match excerpt runs to the legend, keeping human, assisted and generated distinct. */
+  :root:target [fill="rgb(99.607849%, 98.039246%, 95.294189%)"] { fill: #141c26 }
+  :root:target tspan[fill="#232323"] { fill: #c7d4e5 }
+  :root:target [fill="rgb(91.764832%, 96.078491%, 93.725586%)"] { fill: #1f4138 }
+  :root:target [stroke="rgb(18.431091%, 54.118347%, 35.68573%)"] { stroke: #74d5ac }
+  :root:target :is([fill="rgb(18.431091%, 54.118347%, 35.68573%)"], [data-label="H"]) { fill: #8be3b6 }
+  :root:target [fill="rgb(98.039246%, 93.333435%, 87.059021%)"] { fill: #483424 }
+  :root:target [stroke="rgb(83.137512%, 53.726196%, 29.411316%)"] { stroke: #f2b16f }
+  :root:target :is([fill="rgb(83.137512%, 53.726196%, 29.411316%)"], [data-label="AA"]) { fill: #ffca89 }
+  :root:target [stroke="rgb(70.980835%, 9.01947%, 0%)"] { stroke: #ff8595 }
+  :root:target [data-label="AG"] { fill: #ff99aa }
+
+  /* Limit image adjustments to the two webpage snippets, black logo and output icons. */
+  :root:target use:is([*|href="#source-11"], [*|href="#source-14"]) { filter: url(#paper-dark) }
+  :root:target use[*|href="#source-20"] { filter: url(#filter-remove-color) }
+  :root:target use[*|href="#source-34"] { filter: url(#outputs-dark) }
+</style>
+<filter id="version-dark" color-interpolation-filters="sRGB">
+  <feColorMatrix values="-.93 0 0 0 .96
+                        0 -.90 0 0 1
+                        0 0 -.80 0 1
+                        0 0 0 1 0"/>
+</filter>
+<filter id="paper-dark" color-interpolation-filters="sRGB">
+  <!-- Reverse luminance while retaining the hues of the source websites. -->
+  <feColorMatrix values=".45 -1.04 -.11 0 .85
+                        -.30 -.29 -.11 0 .89
+                        -.30 -1.04 .64 0 .95
+                        0 0 0 1 0"/>
+</filter>
+<filter id="outputs-dark" color-interpolation-filters="sRGB">
+  <!-- Preserve colored highlights and turn the white icon matte into transparency. -->
+  <feColorMatrix values="1.1 -.55 -.55 0 .83
+                        -.55 1.1 -.55 0 .88
+                        -.55 -.55 1.1 0 .94
+                        -.28 -.9 -.10 1.28 0"/>
+</filter>
 <filter id="filter-remove-color" x="0%" y="0%" width="100%" height="100%">
 <feColorMatrix color-interpolation-filters="sRGB" values="0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1 0" />
 </filter>
